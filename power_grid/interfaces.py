@@ -1,6 +1,6 @@
-# pylint: disable=unused-argument, duplicate-code
-from typing import Sequence
-from power_grid.simple_types import Resource, PlayerColor, RequestError
+# pylint: disable=unused-argument, duplicate-code, line-too-long
+from typing import Sequence, Protocol
+from power_grid.simple_types import Resource, PlayerColor, RequestError, PowerPlantNumber
 
 
 class InterfaceResourcePoolResourceMarket:
@@ -39,3 +39,56 @@ class InterfacePlayerBoardBuildingHouses:
     def spend_money(self, amount: int) -> None:
         """Deducts a nonnegative amount within the player's available money."""
         raise NotImplementedError
+
+class InterfacePlayerMoneyPlayerBoardFacade(Protocol):
+    """Describes the player's money used by the facade."""
+
+    color: PlayerColor
+    current_money: int
+
+    def has_enough_money(self, amount: int) -> bool:
+        """Checks whether the player can afford the given amount."""
+        ...
+
+    def receive_money(self, number_of_towns: int) -> None:
+        """Pays the income for the supplied number of towns."""
+        ...
+
+    def spend_money(self, amount: int) -> None:
+        """Deducts an affordable nonnegative amount."""
+        ...
+
+class InterfacePlayerResourcesPlayerBoardFacade(Protocol):
+    """Describes resource operations used by the facade."""
+
+    resources: list[Resource]
+
+    def remove_power_plant(self, ppn: PowerPlantNumber, removed_resources: Sequence[Resource]) -> RequestError | None:
+        """Removes a plant and discards resources, preserving state on error"""
+        ...
+
+    def number_of_connectable_cities(self) -> int:
+        """Returns maximum production without consuming resources."""
+        ...
+
+    def buy_resources(self, resources: Sequence[Resource]) -> RequestError | None:
+        """Checks storage and takes resources from the market automatically."""
+        ...
+
+    def use_power_plant(self, ppns: Sequence[PowerPlantNumber], resources_to_burn: Sequence[Resource]) -> int | RequestError:
+        """Consumes valid fuel and returns production, preserving state on error."""
+        ...
+
+class InterfaceTownsPlayerBoardFacade(Protocol):
+    """Describes the house count used by the facade."""
+
+    def get_number_of_houses(self, player: PlayerColor) -> int:
+        """Returns the number of houses belonging to the player."""
+        ...
+
+class InterfaceResourceMarketPlayerBoardFacade(Protocol):
+    """Describes resource prices used by the facade."""
+
+    def get_price(self, desired: list[Resource]) -> int | None:
+        """Quotes the resources without buying them, or returns None."""
+        ...

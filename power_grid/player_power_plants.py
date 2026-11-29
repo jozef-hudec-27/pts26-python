@@ -1,3 +1,5 @@
+# pylint: disable=
+
 from typing import Sequence
 
 from power_grid.maximum_number_of_usable_power_plants import MaximumNumberOfUsablePowerPlants
@@ -34,6 +36,11 @@ class PlayerPowerPlants:
 
         best_plant = max(self._power_plants, key=lambda plant: plant.number.number)
         return best_plant.number
+
+    def get_power_plants(self) -> list[PowerPlant]:
+        """Returns copies of owned plants for public state serialization."""
+
+        return [PowerPlant(PowerPlantNumber(plant.number.number), plant.resource_amount, plant.number_of_cities, list(plant.accepted_resources)) for plant in self._power_plants]
 
     def receive_power_plant(self, power_plant: PowerPlant) -> bool:
         """Adds a plant and returns whether the collection is within its limit
