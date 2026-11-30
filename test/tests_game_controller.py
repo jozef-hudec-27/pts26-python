@@ -29,11 +29,19 @@ class GameControllerTestCase(unittest.TestCase):
     """Common setup: every collaborator is an autospecced mock."""
 
     def setUp(self) -> None:
-        self.order: list[PlayerColor] = [PlayerColor.RED, PlayerColor.BLUE]
+        red_board = create_autospec(PlayerBoardFacade, instance=True)
+        blue_board = create_autospec(PlayerBoardFacade, instance=True)
+        red_board.state.return_value = "red_state"
+        blue_board.state.return_value = "blue_state"
+        self.player_boards: dict[PlayerColor, PlayerBoardFacade] = {
+            PlayerColor.RED: red_board,
+            PlayerColor.BLUE: blue_board,
+        }
+
         self.determine_order = create_autospec(
             DeterminePlayerOrder, instance=True
         )
-        self.determine_order.reorder.return_value = self.order
+        self.determine_order.reorder.return_value = list(self.player_boards)
         self.auction = create_autospec(
             InterfaceAuctionPowerPlantsGameController, instance=True
         )
@@ -43,14 +51,6 @@ class GameControllerTestCase(unittest.TestCase):
             InterfaceBureaucracyGameController, instance=True
         )
 
-        red_board = create_autospec(PlayerBoardFacade, instance=True)
-        blue_board = create_autospec(PlayerBoardFacade, instance=True)
-        red_board.state.return_value = "red_state"
-        blue_board.state.return_value = "blue_state"
-        self.player_boards: dict[PlayerColor, PlayerBoardFacade] = {
-            PlayerColor.RED: red_board,
-            PlayerColor.BLUE: blue_board,
-        }
         self.controller = self._create_controller(self.auction)
         self.determine_order.reset_mock()
         self.auction.reset_mock()
@@ -81,14 +81,15 @@ class TestInit(GameControllerTestCase):
 
     def test_init_starts_round(self) -> None:
         """Determines initial player order and starts the auction phase."""
-        self.determine_order.reorder.return_value = self.order
+        expected_order = list(self.player_boards)
+        self.determine_order.reorder.return_value = expected_order
         auction = create_autospec(
             InterfaceAuctionPowerPlantsGameController, instance=True
         )
         self._create_controller(auction)
         self.determine_order.reorder.assert_called_once_with()
         self.assertTrue(auction.is_first_round)
-        auction.start_phase.assert_called_once_with(self.order)
+        auction.start_phase.assert_called_once_with(expected_order)
 
 
 class TestAuctionPhase(GameControllerTestCase):
@@ -281,7 +282,9 @@ class TestSubsequentPhases(GameControllerTestCase):
             PlayerColor.RED, resources
         )
         self.assertIs(self.controller.game_phase, GamePhase.BUY_HOUSES)
-        self.building_houses.start_phase.assert_called_once_with(self.order)
+        self.building_houses.start_phase.assert_called_once_with(
+            list(self.player_boards)
+        )
 
     def test_buy_resources_wrong_phase(self) -> None:
         """Rejects resource purchases outside BUY_RESOURCES."""
@@ -329,7 +332,9 @@ class TestSubsequentPhases(GameControllerTestCase):
             self.controller.game_phase, GamePhase.AUCTION_POWER_PLANTS
         )
         self.determine_order.reorder.assert_called_once_with()
-        self.auction.start_phase.assert_called_once_with(self.order)
+        self.auction.start_phase.assert_called_once_with(
+            list(self.player_boards)
+        )
 
     def test_get_state_at_game_end(self) -> None:
         """Includes winners and serialized player boards when game has ended."""
