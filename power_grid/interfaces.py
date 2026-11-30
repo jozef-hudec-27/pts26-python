@@ -1,6 +1,6 @@
 # pylint: disable=unused-argument, duplicate-code
 from typing import Sequence
-from power_grid.simple_types import Resource, PlayerColor, PowerPlantNumber, RequestError
+from simple_types import Resource, PlayerColor, PowerPlantNumber, RequestError, PhaseStatus, PowerPlant
 
 
 class InterfaceResourcePoolResourceMarket:
@@ -82,4 +82,90 @@ class InterfacePowerPlantMarketCheckAndBumpStep:
 
     def start_step_3(self) -> None:
         """Apply the Step 3 power plant market changes"""
+        raise NotImplementedError
+
+class InterfaceBureaucracyGameController:
+    def start_phase(self, player_order: Sequence[PlayerColor]) -> None: 
+        raise NotImplementedError
+
+    def get_state(self) -> str:
+        raise NotImplementedError
+    
+    def use_power_plants(self, player: PlayerColor, ppns: Sequence[PowerPlantNumber], 
+    resources_to_burn: Sequence[Resource]) -> PhaseStatus | RequestError | None: 
+        raise NotImplementedError
+
+class InterfaceAuctionPowerPlantsGameController:
+    is_first_round: bool
+
+    def start_phase(self, player_order: Sequence[PlayerColor]) -> None:
+        raise NotImplementedError
+    
+    def select_power_plant_to_bid(self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int) -> PhaseStatus | RequestError:
+        raise NotImplementedError
+
+    def do_not_want_power_plant(self, player: PlayerColor) -> PhaseStatus | RequestError: 
+        raise NotImplementedError
+
+    def bid_for_current_power_plant(self, player_id: int, bid: int) -> PhaseStatus | RequestError: 
+        raise NotImplementedError
+
+    def do_not_bid_for_current_power_plant(self, player_id: int) -> PhaseStatus | RequestError: 
+        raise NotImplementedError
+
+    def remove_power_plant(self, player: PlayerColor, ppn: PowerPlantNumber, resources: Sequence[Resource]) -> PhaseStatus | RequestError:
+        raise NotImplementedError
+
+    def get_state(self) -> str:
+        raise NotImplementedError
+
+class InterfaceBuyingResourcesGameController:
+    def start_phase(self, player_order: Sequence[PlayerColor]) -> None: 
+        raise NotImplementedError
+
+    def get_state(self) -> str:
+        raise NotImplementedError
+    
+    def buy_resources(self, player: PlayerColor, removed_resources: Sequence[Resource]) -> PhaseStatus | RequestError | None: 
+        raise NotImplementedError
+
+class InterfacePowerPlantMarketPlayerBoardFacade:
+    def take_power_plant(self, ppn: PowerPlantNumber) -> PowerPlant:
+        raise NotImplementedError
+
+class InterfaceTownsPlayerBoardFacade: 
+    def get_number_of_houses(self, player: PlayerColor) -> int:
+        raise NotImplementedError
+
+class InterfacePlayerResourcesPlayerBoardFacade:
+    resources: Sequence[Resource]
+
+    def preview_after_removal(
+        self, removed_resources: Sequence[Resource]
+    ) -> Sequence[Resource] | None:
+        raise NotImplementedError
+
+    def remove_power_plant(
+        self, ppn: PowerPlantNumber, removed_resources: Sequence[Resource]
+    ) -> RequestError | None:
+        raise NotImplementedError
+
+    def buy_resources(self, resources: Sequence[Resource]) -> RequestError | None:
+        raise NotImplementedError
+
+    def use_power_plant(
+        self, ppns: Sequence[PowerPlantNumber], resources_to_burn: Sequence[Resource]
+    ) -> int | RequestError:
+        raise NotImplementedError
+
+class InterfacePlayerMoneyPlayerBoardFacade:
+    current_money: int
+
+    def has_enough_money(self, amount: int) -> bool:
+        raise NotImplementedError
+
+    def receive_money(self, number_of_towns: int) -> None:
+        raise NotImplementedError
+
+    def spend_money(self, amount: int) -> None:
         raise NotImplementedError
