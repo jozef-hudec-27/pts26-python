@@ -1,4 +1,6 @@
 # pylint: disable=unused-argument, duplicate-code, line-too-long
+"""Interfaces for Power Grid components and external game service."""
+
 from typing import Sequence
 
 from power_grid.simple_types import (
@@ -8,26 +10,35 @@ from power_grid.simple_types import (
     PowerPlantNumber,
     RequestError,
     Resource,
+    SerializedGameState,
 )
 
 
 class InterfaceResourcePoolResourceMarket:
+    """Interface for ResourcePool operations used by ResourceMarket."""
+
     def can_take_resources_from_storage_space(
         self, resources: Sequence[Resource]
     ) -> bool:
-        assert False
+        """Checks whether the requested resources can be taken from coal storage."""
+        raise NotImplementedError
 
     def get_from_storage_space(self, resources: Sequence[Resource]) -> None:
-        assert False
+        """Removes the requested resources from coal storage."""
+        raise NotImplementedError
 
     def take_resources(self, resources: Sequence[Resource]) -> list[Resource]:
-        assert False
+        """Takes available resources from the pool."""
+        raise NotImplementedError
 
     def to_string(self) -> str:
-        assert False
+        """Serializes the pool state."""
+        raise NotImplementedError
 
 
 class InterfaceTownsBuildingHouses:
+    """Interface for Towns operations used by BuildingHouses."""
+
     def buy_houses(
         self, player: PlayerColor, town_names: Sequence[str], max_money: int
     ) -> int | RequestError:
@@ -44,6 +55,8 @@ class InterfaceTownsBuildingHouses:
 
 
 class InterfacePlayerBoardBuildingHouses:
+    """Interface for PlayerBoard operations used by BuildingHouses."""
+
     def outstanding_money(self) -> int:
         """Returns the player's available money."""
         raise NotImplementedError
@@ -57,11 +70,13 @@ class InterfacePlayerBoardBuyingResources:
     """Provides resource purchases for the buying phase."""
 
     def buy_resources(self, resources: Sequence[Resource]) -> RequestError | None:
-        """Buys resources or return an error without changing the game state."""
+        """Buys resources or returns an error without changing the game state."""
         raise NotImplementedError
 
 
 class InterfacePlayerBoardDeterminingPlayerOrder:
+    """Interface for PlayerBoard operations used by DeterminePlayerOrder."""
+
     def best_power_plant_number(self) -> PowerPlantNumber:
         """Returns the player's highest-numbered power plant."""
         raise NotImplementedError
@@ -76,12 +91,16 @@ class InterfacePlayerBoardDeterminingPlayerOrder:
 
 
 class InterfaceTownsDeterminePlayerOrder:
+    """Interface for Towns operations used by DeterminePlayerOrder."""
+
     def get_number_of_houses(self, player: PlayerColor) -> int:
         """Returns the number of houses built by the player."""
         raise NotImplementedError
 
 
 class InterfaceTownsCheckAndBumpStep:
+    """Interface for Towns operations used by CheckAndBumpStep."""
+
     def get_max_number_of_houses(self) -> int:
         """Returns the largest number of houses owned by any player."""
         raise NotImplementedError
@@ -96,6 +115,8 @@ class InterfaceTownsCheckAndBumpStep:
 
 
 class InterfacePowerPlantMarketCheckAndBumpStep:
+    """Interface for PowerPlantMarket operations used by CheckAndBumpStep."""
+
     def is_step_3_start(self) -> bool:
         """Return whether the Step 3 card has been drawn."""
         raise NotImplementedError
@@ -105,15 +126,19 @@ class InterfacePowerPlantMarketCheckAndBumpStep:
         raise NotImplementedError
 
     def start_step_3(self) -> None:
-        """Apply the Step 3 power plant market changes"""
+        """Apply the Step 3 power plant market changes."""
         raise NotImplementedError
 
 
 class InterfaceBureaucracyGameController:
+    """Interface for Bureaucracy phase operations used by GameController."""
+
     def start_phase(self, player_order: Sequence[PlayerColor]) -> None:
+        """Starts the bureaucracy phase."""
         raise NotImplementedError
 
     def get_state(self) -> str:
+        """Returns a string representation of the bureaucracy phase state."""
         raise NotImplementedError
 
     def use_power_plants(
@@ -122,33 +147,41 @@ class InterfaceBureaucracyGameController:
         ppns: Sequence[PowerPlantNumber],
         resources_to_burn: Sequence[Resource],
     ) -> PhaseStatus | RequestError | None:
+        """Powers cities for the given player and advances phase state."""
         raise NotImplementedError
 
 
 class InterfaceAuctionPowerPlantsGameController:
+    """Interface for AuctionPowerPlants phase operations used by GameController."""
+
     is_first_round: bool
 
     def start_phase(self, player_order: Sequence[PlayerColor]) -> None:
+        """Starts the auction phase."""
         raise NotImplementedError
 
     def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> PhaseStatus | RequestError:
+        """Selects a power plant to auction and places the opening bid."""
         raise NotImplementedError
 
     def do_not_want_power_plant(
         self, player: PlayerColor
     ) -> PhaseStatus | RequestError:
+        """Opts the player out of the auction phase for this round."""
         raise NotImplementedError
 
     def bid_for_current_power_plant(
         self, player_id: int, bid: int
     ) -> PhaseStatus | RequestError:
+        """Places a higher bid on the current power plant."""
         raise NotImplementedError
 
     def do_not_bid_for_current_power_plant(
         self, player_id: int
     ) -> PhaseStatus | RequestError:
+        """Passes on the current power plant auction."""
         raise NotImplementedError
 
     def remove_power_plant(
@@ -157,69 +190,80 @@ class InterfaceAuctionPowerPlantsGameController:
         ppn: PowerPlantNumber,
         resources: Sequence[Resource],
     ) -> PhaseStatus | RequestError:
+        """Removes an excess power plant after winning an auction."""
         raise NotImplementedError
 
     def get_state(self) -> str:
-        raise NotImplementedError
-
-
-class InterfaceBuyingResourcesGameController:
-    def start_phase(self, player_order: Sequence[PlayerColor]) -> None:
-        raise NotImplementedError
-
-    def get_state(self) -> str:
-        raise NotImplementedError
-
-    def buy_resources(
-        self, player: PlayerColor, removed_resources: Sequence[Resource]
-    ) -> PhaseStatus | RequestError | None:
+        """Returns a string representation of the auction phase state."""
         raise NotImplementedError
 
 
 class InterfacePowerPlantMarketPlayerBoardFacade:
+    """Interface for PowerPlantMarket operations used by PlayerBoardFacade."""
+
     def take_power_plant(self, ppn: PowerPlantNumber) -> PowerPlant:
+        """Removes and returns the specified power plant from the market."""
         raise NotImplementedError
 
 
 class InterfaceTownsPlayerBoardFacade:
+    """Interface for Towns operations used by PlayerBoardFacade."""
+
     def get_number_of_houses(self, player: PlayerColor) -> int:
+        """Returns the number of houses built by the player."""
         raise NotImplementedError
 
 
-class InterfacePlayerResourcesPlayerBoardFacade:
-    resources: Sequence[Resource]
+class PowerGridGameService:
+    """External service interface exposing Power Grid actions using primitive types."""
 
-    def preview_after_removal(
-        self, removed_resources: Sequence[Resource]
-    ) -> Sequence[Resource] | None:
+    def select_power_plant_to_bid(
+        self, player_id: int, power_plant_number: int, first_bid: int
+    ) -> SerializedGameState | RequestError:
+        """Selects a power plant for auction and places the initial bid."""
+        raise NotImplementedError
+
+    def do_not_want_power_plant(
+        self, player_id: int
+    ) -> SerializedGameState | RequestError:
+        """Opts the player out of selecting or bidding on power plants for this round."""
+        raise NotImplementedError
+
+    def bid_for_current_power_plant(
+        self, player_id: int, bid: int
+    ) -> SerializedGameState | RequestError:
+        """Places a bid on the power plant currently being auctioned."""
+        raise NotImplementedError
+
+    def do_not_bid_for_current_power_plant(
+        self, player_id: int
+    ) -> SerializedGameState | RequestError:
+        """Passes on the power plant currently being auctioned."""
         raise NotImplementedError
 
     def remove_power_plant(
-        self, ppn: PowerPlantNumber, removed_resources: Sequence[Resource]
-    ) -> RequestError | None:
+        self, player_id: int, power_plant_number: int, resources: str
+    ) -> SerializedGameState | RequestError:
+        """Removes an owned power plant and discards excess encoded resources."""
         raise NotImplementedError
 
     def buy_resources(
-        self, resources: Sequence[Resource]
-    ) -> RequestError | None:
+        self, player_id: int, resources: str
+    ) -> SerializedGameState | RequestError:
+        """Buys the encoded resources from the resource market."""
         raise NotImplementedError
 
-    def use_power_plant(
+    def buy_houses(
+        self, player_id: int, town_names: Sequence[str]
+    ) -> SerializedGameState | RequestError:
+        """Builds houses in the specified towns (empty sequence passes)."""
+        raise NotImplementedError
+
+    def use_power_plants(
         self,
-        ppns: Sequence[PowerPlantNumber],
-        resources_to_burn: Sequence[Resource],
-    ) -> int | RequestError:
-        raise NotImplementedError
-
-
-class InterfacePlayerMoneyPlayerBoardFacade:
-    current_money: int
-
-    def has_enough_money(self, amount: int) -> bool:
-        raise NotImplementedError
-
-    def receive_money(self, number_of_towns: int) -> None:
-        raise NotImplementedError
-
-    def spend_money(self, amount: int) -> None:
+        player_id: int,
+        power_plant_numbers: Sequence[int],
+        resources_to_burn: str,
+    ) -> SerializedGameState | RequestError:
+        """Powers cities using the specified plants and encoded fuel tokens."""
         raise NotImplementedError
