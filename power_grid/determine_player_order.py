@@ -6,6 +6,7 @@ from power_grid.interfaces import (
 )
 from power_grid.simple_types import PlayerColor
 
+
 class DeterminePlayerOrder:
     """Determines turn order and final ranking from player game state."""
 

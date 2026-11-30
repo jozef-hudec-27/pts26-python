@@ -35,8 +35,8 @@ class TestPlayerPowerPlants(unittest.TestCase):
     def test_repeated_initial_plant_numbers_are_rejected(self) -> None:
         duplicate_number = PowerPlant(PowerPlantNumber(4), 1, 2, [Resource.OIL])
         for plants in (
-            [self.coal_plant, self.coal_plant],
-            [self.coal_plant, duplicate_number],
+                [self.coal_plant, self.coal_plant],
+                [self.coal_plant, duplicate_number],
         ):
             with self.subTest(plants=plants):
                 with self.assertRaises(ValueError):
