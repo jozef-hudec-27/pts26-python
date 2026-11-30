@@ -1,12 +1,19 @@
 from typing import Sequence
-from power_grid.simple_types import PlayerColor, PowerPlantNumber, Resource,  RequestError
+
+from power_grid.interfaces import (
+    InterfacePlayerMoneyPlayerBoardFacade,
+    InterfacePlayerResourcesPlayerBoardFacade,
+    InterfacePowerPlantMarketPlayerBoardFacade,
+    InterfaceTownsPlayerBoardFacade,
+)
 from power_grid.player_power_plants import PlayerPowerPlants
-from power_grid.interfaces import InterfacePowerPlantMarketPlayerBoardFacade, InterfaceTownsPlayerBoardFacade, InterfacePlayerResourcesPlayerBoardFacade, InterfacePlayerMoneyPlayerBoardFacade
+from power_grid.simple_types import PlayerColor, PowerPlantNumber, RequestError, Resource
+
 
 class PlayerBoardFacade:
     """Facade over a single player's money, power plants, and resource storage."""
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         self,
         color: PlayerColor,
         money: InterfacePlayerMoneyPlayerBoardFacade,
@@ -19,7 +26,9 @@ class PlayerBoardFacade:
         self._money: InterfacePlayerMoneyPlayerBoardFacade = money
         self._power_plants: PlayerPowerPlants = power_plants
         self._resources: InterfacePlayerResourcesPlayerBoardFacade = resources
-        self._market: InterfacePowerPlantMarketPlayerBoardFacade = power_plant_market
+        self._market: InterfacePowerPlantMarketPlayerBoardFacade = (
+            power_plant_market
+        )
         self._towns: InterfaceTownsPlayerBoardFacade = towns
 
     def best_power_plant_number(self) -> PowerPlantNumber | None:
@@ -43,9 +52,11 @@ class PlayerBoardFacade:
         return self._towns.get_number_of_houses(self._color)
 
     def receive_power_plant(self, ppn: PowerPlantNumber, price: int) -> bool:
-        """Buys the power plant from the market, deducts `price`, and adds it to the player's board.
+        """Buys the power plant from the market, deducts `price`,
+        and adds it to the player's board.
 
-        Returns False if the player is now above the power plant limit (and must call remove_power_plant).
+        Returns False if the player is now above the power plant limit
+        (and must call remove_power_plant).
         """
         self._money.spend_money(price)
         plant = self._market.take_power_plant(ppn)
@@ -54,7 +65,8 @@ class PlayerBoardFacade:
     def remove_power_plant(
         self, ppn: PowerPlantNumber, removed_resources: Sequence[Resource]
     ) -> RequestError | None:
-        """Removes a power plant and discards `removed_resources` that no longer fit on remaining plants."""
+        """Removes a power plant and discards `removed_resources`
+        that no longer fit on remaining plants."""
         error = self._power_plants.remove_power_plant(ppn, removed_resources)
         if error is not None:
             return error
@@ -64,7 +76,9 @@ class PlayerBoardFacade:
         """Checks if the player's plants can store the combined resources, then stores them."""
         combined = list(self._resources.resources) + list(resources)
         if not self._power_plants.can_store_resources(combined):
-            return RequestError("Cannot store these resources on the player's power plants.")
+            return RequestError(
+                "Cannot store these resources on the player's power plants."
+            )
         return self._resources.buy_resources(resources)
 
     def use_power_plants(
@@ -72,7 +86,8 @@ class PlayerBoardFacade:
         ppns: Sequence[PowerPlantNumber],
         resources_to_burn: Sequence[Resource],
     ) -> RequestError | None:
-        """Phase 5 (Bureaucracy): burns resources on the selected power plants and pays the player."""
+        """Phase 5 (Bureaucracy): burns resources on the selected power plants
+        and pays the player."""
         result = self._power_plants.use_power_plant(ppns, resources_to_burn)
         if isinstance(result, RequestError):
             return result
@@ -91,17 +106,11 @@ class PlayerBoardFacade:
 
     def state(self) -> str:
         """Returns a string representation of the player's board state."""
-        if isinstance(self._power_plants.best_power_plant(), PowerPlantNumber):
-            return (
-                f"PlayerBoard(color={self._color.name}, "
-                f"money={self._money.current_money}, "
-                f"best_pp={self._power_plants.best_power_plant()}, "
-                f"resources={[r.name for r in self._resources.resources]})"
-            )
-        else:
-            return (
-                    f"PlayerBoard(color={self._color.name}, "
-                    f"money={self._money.current_money}, "
-                    f"best_pp=, "
-                    f"resources={[r.name for r in self._resources.resources]})"
-                    )
+        best_pp = self._power_plants.best_power_plant()
+        best_pp_str = str(best_pp) if isinstance(best_pp, PowerPlantNumber) else ""
+        return (
+            f"PlayerBoard(color={self._color.name}, "
+            f"money={self._money.current_money}, "
+            f"best_pp={best_pp_str}, "
+            f"resources={[r.name for r in self._resources.resources]})"
+        )
