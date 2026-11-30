@@ -7,15 +7,15 @@ import unittest
 from typing import Sequence, cast
 from unittest.mock import create_autospec
 
-from interfaces import (
+from power_grid.interfaces import (
     InterfacePlayerMoneyPlayerBoardFacade,
     InterfacePlayerResourcesPlayerBoardFacade,
     InterfacePowerPlantMarketPlayerBoardFacade,
     InterfaceTownsPlayerBoardFacade,
 )
-from player_board_facade import PlayerBoardFacade
-from player_power_plants import PlayerPowerPlants
-from simple_types import PlayerColor, PowerPlantNumber, RequestError, Resource
+from power_grid.player_board_facade import PlayerBoardFacade
+from power_grid.player_power_plants import PlayerPowerPlants
+from power_grid.simple_types import PlayerColor, PowerPlantNumber, RequestError, Resource
 
 
 class PlayerBoardFacadeTests(unittest.TestCase):
