@@ -129,6 +129,13 @@ class InterfacePowerPlantMarketCheckAndBumpStep:
         """Apply the Step 3 power plant market changes."""
         raise NotImplementedError
 
+class InterfacePowerPlantMarketBureaucracy:
+    """Provides the power plant market update used after production."""
+
+    def prepare_next_turn(self) -> None:
+        """Prepares the power plant market for the next round."""
+        raise NotImplementedError
+
 
 class InterfaceBureaucracyGameController:
     """Interface for Bureaucracy phase operations used by GameController."""
