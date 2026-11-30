@@ -43,12 +43,12 @@ class InterfacePlayerBoardBuildingHouses:
         raise NotImplementedError
 
 
-class InterfacePlayerBoardBuyingResources(Protocol):
+class InterfacePlayerBoardBuyingResources:
     """Provides resource purchases for the buying phase."""
 
     def buy_resources(self, resources: Sequence[Resource]) -> RequestError | None:
         """Buys resources or return an error without changing the game state."""
-        ...
+        raise NotImplementedError
 
 
 class InterfacePlayerBoardDeterminingPlayerOrder:
