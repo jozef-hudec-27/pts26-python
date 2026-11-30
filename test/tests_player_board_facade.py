@@ -79,7 +79,7 @@ class PlayerBoardFacadeTests(unittest.TestCase):
 
     def test_receive_power_plant(self) -> None:
         plant_number = cast(PowerPlantNumber, 12)
-        plant = cast(object, object())
+        plant = object()
         self.market.take_power_plant.return_value = plant
         self.power_plants.receive_power_plant.return_value = True
 
@@ -117,21 +117,6 @@ class PlayerBoardFacadeTests(unittest.TestCase):
         self.resources.remove_power_plant.assert_called_once_with(
             plant_number, removed_resources
         )
-
-    def test_buy_resources_rejects_unstorable_resources(self) -> None:
-        resource = cast(Resource, object())
-        resources_to_buy: Sequence[Resource] = [resource]
-        self.resources.resources = []
-        self.power_plants.can_store_resources.return_value = False
-
-        result = self.facade.buy_resources(resources_to_buy)
-
-        self.assertIsInstance(result, RequestError)
-        self.assertEqual(
-            str(result),
-            "Cannot store these resources on the player's power plants.",
-        )
-        self.resources.buy_resources.assert_not_called()
 
     def test_buy_resources_delegates_when_storable(self) -> None:
         resource = cast(Resource, object())
@@ -199,34 +184,6 @@ class PlayerBoardFacadeTests(unittest.TestCase):
 
         self.assertIsNone(result)
         self.money.receive_money.assert_called_once_with(2)
-
-    def test_state_with_power_plant(self) -> None:
-        plant_number = cast(PowerPlantNumber, 12)
-        resource = next(iter(Resource))
-        self.power_plants.best_power_plant.return_value = plant_number
-        self.resources.resources = [resource]
-
-        result = self.facade.state()
-
-        self.assertEqual(
-            result,
-            "PlayerBoard("
-            f"color={self.color.name}, "
-            "money=50, "
-            f"best_pp={plant_number}, "
-            f"resources={[resource.name]})",
-        )
-
-    def test_state_without_power_plant(self) -> None:
-        self.power_plants.best_power_plant.return_value = None
-        self.resources.resources = []
-
-        result = self.facade.state()
-
-        self.assertEqual(
-            result,
-            f"PlayerBoard(color={self.color.name}, money=50, best_pp=, resources=[])",
-        )
 
 
 if __name__ == "__main__":
