@@ -1,3 +1,5 @@
+# pylint: disable=line-too-long
+
 """Checks player turns and end-of-round effects during bureaucracy."""
 
 import unittest
