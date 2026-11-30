@@ -1,6 +1,6 @@
 # pylint: disable=unused-argument, duplicate-code
 from typing import Sequence
-from simple_types import Resource, PlayerColor, PowerPlantNumber, RequestError, PhaseStatus, PowerPlant
+from power_grid.simple_types import Resource, PlayerColor, PowerPlantNumber, RequestError, PhaseStatus, PowerPlant
 
 
 class InterfaceResourcePoolResourceMarket:
