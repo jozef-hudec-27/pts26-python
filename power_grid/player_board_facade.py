@@ -1,39 +1,56 @@
+"""Facade coordinating a single player's money, power plants, and resources."""
+
 from typing import Sequence
 
 from power_grid.interfaces import (
-    InterfacePlayerMoneyPlayerBoardFacade,
-    InterfacePlayerResourcesPlayerBoardFacade,
+    InterfacePlayerBoardBuildingHouses,
+    InterfacePlayerBoardBuyingResources,
+    InterfacePlayerBoardDeterminingPlayerOrder,
     InterfacePowerPlantMarketPlayerBoardFacade,
     InterfaceTownsPlayerBoardFacade,
 )
+from power_grid.player_money import PlayerMoney
 from power_grid.player_power_plants import PlayerPowerPlants
-from power_grid.simple_types import PlayerColor, PowerPlantNumber, RequestError, Resource
+from power_grid.player_resources import PlayerResources
+from power_grid.simple_types import (
+    PlayerColor,
+    PowerPlantNumber,
+    RequestError,
+    Resource,
+)
 
 
-class PlayerBoardFacade:
+class PlayerBoardFacade(
+    InterfacePlayerBoardBuildingHouses,
+    InterfacePlayerBoardBuyingResources,
+    InterfacePlayerBoardDeterminingPlayerOrder,
+):
     """Facade over a single player's money, power plants, and resource storage."""
 
     def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         self,
         color: PlayerColor,
-        money: InterfacePlayerMoneyPlayerBoardFacade,
+        money: PlayerMoney,
         power_plants: PlayerPowerPlants,
-        resources: InterfacePlayerResourcesPlayerBoardFacade,
+        resources: PlayerResources,
         power_plant_market: InterfacePowerPlantMarketPlayerBoardFacade,
         towns: InterfaceTownsPlayerBoardFacade,
     ) -> None:
         self._color: PlayerColor = color
-        self._money: InterfacePlayerMoneyPlayerBoardFacade = money
+        self._money: PlayerMoney = money
         self._power_plants: PlayerPowerPlants = power_plants
-        self._resources: InterfacePlayerResourcesPlayerBoardFacade = resources
+        self._resources: PlayerResources = resources
         self._market: InterfacePowerPlantMarketPlayerBoardFacade = (
             power_plant_market
         )
         self._towns: InterfaceTownsPlayerBoardFacade = towns
 
-    def best_power_plant_number(self) -> PowerPlantNumber | None:
-        """Returns the highest-numbered power plant owned by the player (for tie-breaking order)."""
-        return self._power_plants.best_power_plant()
+    def best_power_plant_number(self) -> PowerPlantNumber:
+        """Returns the highest-numbered power plant owned by the player."""
+        best_plant = self._power_plants.best_power_plant()
+        if best_plant is None:
+            return PowerPlantNumber(0)
+        return best_plant
 
     def outstanding_money(self) -> int:
         """Returns the player's current Elektro balance."""
@@ -48,8 +65,8 @@ class PlayerBoardFacade:
         self._money.spend_money(amount)
 
     def number_of_connectable_cities(self) -> int:
-        """Returns how many cities the player owns on the map (or can power)."""
-        return self._towns.get_number_of_houses(self._color)
+        """Returns the maximum number of cities the player can power with owned fuel."""
+        return self._resources.number_of_connectable_cities()
 
     def receive_power_plant(self, ppn: PowerPlantNumber, price: int) -> bool:
         """Buys the power plant from the market, deducts `price`,
@@ -65,20 +82,11 @@ class PlayerBoardFacade:
     def remove_power_plant(
         self, ppn: PowerPlantNumber, removed_resources: Sequence[Resource]
     ) -> RequestError | None:
-        """Removes a power plant and discards `removed_resources`
-        that no longer fit on remaining plants."""
-        error = self._power_plants.remove_power_plant(ppn, removed_resources)
-        if error is not None:
-            return error
+        """Removes a power plant and returns `removed_resources` to the pool."""
         return self._resources.remove_power_plant(ppn, removed_resources)
 
     def buy_resources(self, resources: Sequence[Resource]) -> RequestError | None:
-        """Checks if the player's plants can store the combined resources, then stores them."""
-        combined = list(self._resources.resources) + list(resources)
-        if not self._power_plants.can_store_resources(combined):
-            return RequestError(
-                "Cannot store these resources on the player's power plants."
-            )
+        """Buys the requested resources if affordable and storable."""
         return self._resources.buy_resources(resources)
 
     def use_power_plants(
@@ -87,30 +95,24 @@ class PlayerBoardFacade:
         resources_to_burn: Sequence[Resource],
     ) -> RequestError | None:
         """Phase 5 (Bureaucracy): burns resources on the selected power plants
-        and pays the player."""
-        result = self._power_plants.use_power_plant(ppns, resources_to_burn)
+        and pays the player for powered cities."""
+        result = self._resources.use_power_plant(ppns, resources_to_burn)
         if isinstance(result, RequestError):
             return result
 
-        # result is the number of cities the selected plants can power
-        supplied_capacity: int = result
-        err = self._resources.use_power_plant(ppns, resources_to_burn)
-        if isinstance(err, RequestError):
-            return err
-
-        # A player only gets paid for min(supplied_capacity, cities actually owned on the board)
         owned_cities = self._towns.get_number_of_houses(self._color)
-        powered_cities = min(supplied_capacity, owned_cities)
+        powered_cities = min(result, owned_cities)
         self._money.receive_money(powered_cities)
         return None
 
     def state(self) -> str:
         """Returns a string representation of the player's board state."""
         best_pp = self._power_plants.best_power_plant()
-        best_pp_str = str(best_pp) if isinstance(best_pp, PowerPlantNumber) else ""
+        best_pp_str = str(best_pp.number) if best_pp is not None else ""
+        resource_names = [r.name for r in self._resources.get_resources()]
         return (
             f"PlayerBoard(color={self._color.name}, "
             f"money={self._money.current_money}, "
             f"best_pp={best_pp_str}, "
-            f"resources={[r.name for r in self._resources.resources]})"
+            f"resources={resource_names})"
         )
