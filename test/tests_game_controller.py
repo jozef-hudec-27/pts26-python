@@ -167,4 +167,185 @@ class TestAuctionPhase(GameControllerTestCase):
             PhaseStatus.PHASE_CONTINUES
         )
         self.assertIsNone(
-            self.controller.bid_for_current_power_plant(Player
+            self.controller.bid_for_current_power_plant(PlayerColor.RED, 15)
+        )
+        self.auction.bid_for_current_power_plant.assert_called_once_with(
+            PlayerColor.RED.value, 15
+        )
+
+    def test_bid_for_current_power_plant_wrong_phase(self) -> None:
+        """Rejects bids outside the auction phase."""
+        self._set_phase(GamePhase.BUY_HOUSES)
+        result = self.controller.bid_for_current_power_plant(
+            PlayerColor.RED, 15
+        )
+        self.assertIsInstance(result, RequestError)
+        self.auction.bid_for_current_power_plant.assert_not_called()
+
+    def test_bid_for_current_power_plant_error_from_auction(self) -> None:
+        """Propagates bid errors from auction."""
+        error = RequestError("Bid too low.")
+        self.auction.bid_for_current_power_plant.return_value = error
+        self.assertIs(
+            self.controller.bid_for_current_power_plant(PlayerColor.RED, 1),
+            error,
+        )
+
+    def test_do_not_bid_for_current_power_plant_success(self) -> None:
+        """Forwards pass on current auction to auction."""
+        self.auction.do_not_bid_for_current_power_plant.return_value = (
+            PhaseStatus.PHASE_CONTINUES
+        )
+        self.assertIsNone(
+            self.controller.do_not_bid_for_current_power_plant(PlayerColor.RED)
+        )
+        self.auction.do_not_bid_for_current_power_plant.assert_called_once_with(
+            PlayerColor.RED.value
+        )
+
+    def test_do_not_bid_for_current_power_plant_wrong_phase(self) -> None:
+        """Rejects bidding pass outside the auction phase."""
+        self._set_phase(GamePhase.GAME_END)
+        result = self.controller.do_not_bid_for_current_power_plant(
+            PlayerColor.RED
+        )
+        self.assertIsInstance(result, RequestError)
+        self.auction.do_not_bid_for_current_power_plant.assert_not_called()
+
+    def test_do_not_bid_for_current_power_plant_error_from_auction(
+        self,
+    ) -> None:
+        """Propagates bidding pass errors from auction."""
+        error = RequestError("Not your turn.")
+        self.auction.do_not_bid_for_current_power_plant.return_value = error
+        self.assertIs(
+            self.controller.do_not_bid_for_current_power_plant(
+                PlayerColor.RED
+            ),
+            error,
+        )
+
+    def test_remove_power_plant_success(self) -> None:
+        """Forwards excess power plant removal to auction."""
+        plant_number = PowerPlantNumber(3)
+        self.auction.remove_power_plant.return_value = (
+            PhaseStatus.PHASE_CONTINUES
+        )
+        resources: Sequence[Resource] = [Resource.COAL]
+        result = self.controller.remove_power_plant(
+            PlayerColor.RED, plant_number, resources
+        )
+        self.assertIsNone(result)
+        self.auction.remove_power_plant.assert_called_once_with(
+            PlayerColor.RED, plant_number, resources
+        )
+
+    def test_remove_power_plant_wrong_phase(self) -> None:
+        """Rejects plant removal outside the auction phase."""
+        plant_number = PowerPlantNumber(3)
+        empty_resources: Sequence[Resource] = []
+        self._set_phase(GamePhase.BUY_RESOURCES)
+        result = self.controller.remove_power_plant(
+            PlayerColor.RED, plant_number, empty_resources
+        )
+        self.assertIsInstance(result, RequestError)
+        self.auction.remove_power_plant.assert_not_called()
+
+    def test_remove_power_plant_error_from_auction(self) -> None:
+        """Propagates plant removal errors from auction."""
+        plant_number = PowerPlantNumber(3)
+        empty_resources: Sequence[Resource] = []
+        error = RequestError("Nothing to remove.")
+        self.auction.remove_power_plant.return_value = error
+        result = self.controller.remove_power_plant(
+            PlayerColor.RED, plant_number, empty_resources
+        )
+        self.assertIs(result, error)
+
+
+class TestSubsequentPhases(GameControllerTestCase):
+    """Tests for Buy Resources, Buy Houses, Bureaucracy, and transitions."""
+
+    def test_buy_resources_success_and_advances_to_buy_houses(self) -> None:
+        """Advances to BUY_HOUSES when BuyingResources ends."""
+        self._set_phase(GamePhase.BUY_RESOURCES)
+        resources: Sequence[Resource] = [Resource.COAL, Resource.OIL]
+        self.buying_resources.buy_resources.return_value = (
+            PhaseStatus.PHASE_ENDS
+        )
+
+        result = self.controller.buy_resources(PlayerColor.RED, resources)
+
+        self.assertIsNone(result)
+        self.buying_resources.buy_resources.assert_called_once_with(
+            PlayerColor.RED, resources
+        )
+        self.assertIs(self.controller.game_phase, GamePhase.BUY_HOUSES)
+        self.building_houses.start_phase.assert_called_once_with(self.order)
+
+    def test_buy_resources_wrong_phase(self) -> None:
+        """Rejects resource purchases outside BUY_RESOURCES."""
+        result = self.controller.buy_resources(
+            PlayerColor.RED, [Resource.COAL]
+        )
+        self.assertIsInstance(result, RequestError)
+        self.buying_resources.buy_resources.assert_not_called()
+
+    def test_buy_resources_error(self) -> None:
+        """Propagates RequestError from BuyingResources."""
+        self._set_phase(GamePhase.BUY_RESOURCES)
+        error = RequestError("Not enough money.")
+        self.buying_resources.buy_resources.return_value = error
+
+        result = self.controller.buy_resources(
+            PlayerColor.RED, [Resource.COAL]
+        )
+
+        self.assertIs(result, error)
+        self.assertIs(self.controller.game_phase, GamePhase.BUY_RESOURCES)
+
+    def test_buy_houses_game_ends(self) -> None:
+        """Transitions to GAME_END when BuildingHouses returns GAME_ENDS."""
+        self._set_phase(GamePhase.BUY_HOUSES)
+        self.building_houses.buy_houses.return_value = PhaseStatus.GAME_ENDS
+
+        result = self.controller.buy_houses(PlayerColor.RED, ["Berlin"])
+
+        self.assertIsNone(result)
+        self.assertIs(self.controller.game_phase, GamePhase.GAME_END)
+
+    def test_use_power_plants_ends_round_and_clears_first_turn(self) -> None:
+        """Starts next round and sets is_first_turn to False after Bureaucracy."""
+        self._set_phase(GamePhase.BUREAUCRACY)
+        ppns = [PowerPlantNumber(4)]
+        fuel = [Resource.COAL, Resource.COAL]
+        self.bureaucracy.use_power_plants.return_value = PhaseStatus.PHASE_ENDS
+
+        result = self.controller.use_power_plants(PlayerColor.RED, ppns, fuel)
+
+        self.assertIsNone(result)
+        self.assertFalse(self.controller.is_first_turn)
+        self.assertIs(
+            self.controller.game_phase, GamePhase.AUCTION_POWER_PLANTS
+        )
+        self.determine_order.reorder.assert_called_once_with()
+        self.auction.start_phase.assert_called_once_with(self.order)
+
+    def test_get_state_at_game_end(self) -> None:
+        """Includes winners and serialized player boards when game has ended."""
+        self._set_phase(GamePhase.GAME_END)
+        self.determine_order.game_result.return_value = [
+            PlayerColor.BLUE,
+            PlayerColor.RED,
+        ]
+
+        state = self.controller.get_state()
+
+        self.assertIn("phase=GAME_END", state)
+        self.assertIn("GameEnd(winners=['BLUE', 'RED'])", state)
+        self.assertIn("RED", state)
+        self.assertIn("BLUE", state)
+
+
+if __name__ == "__main__":
+    unittest.main()
