@@ -9,8 +9,8 @@ propagation for the methods shown in the supplied GameController code.
 import unittest
 from unittest.mock import Mock
 
-from game_controller import GameController
-from simple_types import GamePhase, PlayerColor, RequestError
+from power_grid.game_controller import GameController
+from power_grid.simple_types import GamePhase, PlayerColor, RequestError
 
 
 class GameControllerTests(unittest.TestCase):
