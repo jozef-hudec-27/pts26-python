@@ -46,8 +46,8 @@ class InterfacePlayerBoardBuyingResources(Protocol):
     def buy_resources(self, resources: Sequence[Resource]) -> RequestError | None:
         """Buys resources or return an error without changing the game state."""
         ...
-        
-        
+
+
 class InterfacePlayerBoardDeterminingPlayerOrder:
     def best_power_plant_number(self) -> PowerPlantNumber:
         """Returns the player's highest-numbered power plant."""
