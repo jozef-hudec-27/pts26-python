@@ -6,16 +6,16 @@ import unittest
 from typing import Sequence, cast
 from unittest.mock import create_autospec
 
-from building_houses import BuildingHouses
-from determine_player_order import DeterminePlayerOrder
-from game_controller import GameController
-from interfaces import (
+from power_grid.building_houses import BuildingHouses
+from power_grid.determine_player_order import DeterminePlayerOrder
+from power_grid.game_controller import GameController
+from power_grid.interfaces import (
     InterfaceAuctionPowerPlantsGameController,
     InterfaceBureaucracyGameController,
     InterfaceBuyingResourcesGameController,
 )
-from player_board_facade import PlayerBoardFacade
-from simple_types import (
+from power_grid.player_board_facade import PlayerBoardFacade
+from power_grid.simple_types import (
     GamePhase,
     PhaseStatus,
     PlayerColor,
