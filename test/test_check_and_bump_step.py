@@ -7,8 +7,10 @@ from power_grid.interfaces import (
 )
 from power_grid.resource_market import ResourceMarket
 
+
 class FakeTowns(InterfaceTownsCheckAndBumpStep):
     """Provide a house count and record town step changes."""
+
     def __init__(self) -> None:
         self.max_houses: int = 0
         self.started_steps: list[int] = []
@@ -21,6 +23,7 @@ class FakeTowns(InterfaceTownsCheckAndBumpStep):
 
     def start_step_3(self) -> None:
         self.started_steps.append(3)
+
 
 class FakePowerPlantMarket(InterfacePowerPlantMarketCheckAndBumpStep):
 
@@ -37,9 +40,10 @@ class FakePowerPlantMarket(InterfacePowerPlantMarketCheckAndBumpStep):
     def start_step_3(self) -> None:
         self.started_steps.append(3)
 
+
 class FakeResourceMarket(ResourceMarket):
 
-    def __init__(self) -> None: # pylint: disable=super-init-not-called
+    def __init__(self) -> None:  # pylint: disable=super-init-not-called
         # Only the overridden step methods are used in these tests.
         self.started_steps: list[int] = []
 
@@ -48,6 +52,7 @@ class FakeResourceMarket(ResourceMarket):
 
     def start_step3(self) -> None:
         self.started_steps.append(3)
+
 
 class TestCheckAndBumpStep(unittest.TestCase):
     def setUp(self) -> None:
@@ -202,6 +207,7 @@ class TestCheckAndBumpStep(unittest.TestCase):
         self.assertEqual(self.towns.started_steps, [2, 3])
         self.assertEqual(self.power_plant_market.started_steps, [2, 3])
         self.assertEqual(self.resource_market.started_steps, [2, 3])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-# pylint: disable=unused-argument, duplicate-code
+# pylint: disable=unused-argument, duplicate-code, line-too-long
 from typing import Sequence
 
 from power_grid.simple_types import (
@@ -50,6 +50,14 @@ class InterfacePlayerBoardBuildingHouses:
 
     def spend_money(self, amount: int) -> None:
         """Deducts a nonnegative amount within the player's available money."""
+        raise NotImplementedError
+
+
+class InterfacePlayerBoardBuyingResources:
+    """Provides resource purchases for the buying phase."""
+
+    def buy_resources(self, resources: Sequence[Resource]) -> RequestError | None:
+        """Buys resources or return an error without changing the game state."""
         raise NotImplementedError
 
 

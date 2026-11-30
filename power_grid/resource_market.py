@@ -24,9 +24,9 @@ class ResourceMarket:
                  refilling_pattern: Mapping[int, Mapping[Resource, int]]):
         self._step = 1
         self._expanded_prices = {
-            Resource.COAL: sorted(3*[1, 2, 3, 4, 5, 6, 7, 8]),
-            Resource.OIL: sorted(3*[1, 2, 3, 4, 5, 6, 7, 8]),
-            Resource.GARBAGE: sorted(3*[1, 2, 3, 4, 5, 6, 7, 8]),
+            Resource.COAL: sorted(3 * [1, 2, 3, 4, 5, 6, 7, 8]),
+            Resource.OIL: sorted(3 * [1, 2, 3, 4, 5, 6, 7, 8]),
+            Resource.GARBAGE: sorted(3 * [1, 2, 3, 4, 5, 6, 7, 8]),
             Resource.URANIUM: [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
         }
         assert all(ResourceMarket.MAX_RESOURCES[x] == len(
@@ -56,7 +56,7 @@ class ResourceMarket:
     def refill(self) -> None:
         for resource in Resource:
             refill_count = self._refilling_pattern[self._step][resource]
-            from_pool = self._pool.take_resources(refill_count*[resource,])
+            from_pool = self._pool.take_resources(refill_count * [resource, ])
             assert all(x == resource for x in from_pool)
             self._resources[resource] += len(from_pool)
             assert self._resources[resource] <= ResourceMarket.MAX_RESOURCES[resource]
@@ -70,13 +70,13 @@ class ResourceMarket:
             available: int = self._resources[resource]
             prices = self._expanded_prices[resource]
             if required <= available:
-                total_price += sum(prices[len(prices)-available:
-                                          len(prices)-available+required])
+                total_price += sum(prices[len(prices) - available:
+                                          len(prices) - available + required])
             else:
-                total_price += sum(prices[len(prices)-available:])
-                from_storage: int = required-available
-                total_price += from_storage*prices[-1]
-                unavailable += from_storage*[resource,]
+                total_price += sum(prices[len(prices) - available:])
+                from_storage: int = required - available
+                total_price += from_storage * prices[-1]
+                unavailable += from_storage * [resource, ]
         if not unavailable:
             return total_price
         if self._pool.can_take_resources_from_storage_space(unavailable):
@@ -89,7 +89,7 @@ class ResourceMarket:
             to_take = to_take_counts[resource]
             from_storage = to_take - self._resources[resource]
             if from_storage > 0:
-                self._pool.get_from_storage_space(from_storage*[resource, ])
+                self._pool.get_from_storage_space(from_storage * [resource, ])
                 self._resources[resource] = 0
             else:
                 self._resources[resource] -= to_take

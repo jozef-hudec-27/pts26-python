@@ -8,6 +8,7 @@ from power_grid.interfaces import (
 )
 from power_grid.simple_types import PhaseStatus, PlayerColor, RequestError
 
+
 class TownsStub(InterfaceTownsBuildingHouses):
     def __init__(self) -> None:
         """Creates configurable responses and records purchase requests."""
@@ -26,6 +27,7 @@ class TownsStub(InterfaceTownsBuildingHouses):
         """Returns the configured maximum house count."""
         return self.max_houses
 
+
 class PlayerBoardFake(InterfacePlayerBoardBuildingHouses):
     def __init__(self, money: int = 50) -> None:
         """Creates a small money balance and a payment history."""
@@ -42,6 +44,7 @@ class PlayerBoardFake(InterfacePlayerBoardBuildingHouses):
             raise ValueError("Invalid payment.")
         self.money -= amount
         self.payments.append(amount)
+
 
 class TestBuildingHouses(unittest.TestCase):
     def setUp(self) -> None:
@@ -67,9 +70,9 @@ class TestBuildingHouses(unittest.TestCase):
         phase = BuildingHouses(self.towns, boards)
         phase.start_phase(order)
         for player, expected in (
-            (PlayerColor.BLUE, PhaseStatus.PHASE_CONTINUES),
-            (PlayerColor.YELLOW, PhaseStatus.PHASE_CONTINUES),
-            (PlayerColor.RED, PhaseStatus.PHASE_ENDS),
+                (PlayerColor.BLUE, PhaseStatus.PHASE_CONTINUES),
+                (PlayerColor.YELLOW, PhaseStatus.PHASE_CONTINUES),
+                (PlayerColor.RED, PhaseStatus.PHASE_ENDS),
         ):
             self.assertEqual(phase.buy_houses(player, ["A"]), expected)
         self.assertEqual([request[0] for request in self.towns.requests], list(reversed(order)))
@@ -78,7 +81,7 @@ class TestBuildingHouses(unittest.TestCase):
         self.phase.start_phase((PlayerColor.RED, PlayerColor.BLUE))
         before = self.phase.get_state()
         for player in (PlayerColor.RED, PlayerColor.GREEN):
-            for targets in([],["A"]):
+            for targets in ([], ["A"]):
                 with self.subTest(player=player, targets=targets):
                     self.assertIsInstance(self.phase.buy_houses(player, targets), RequestError)
                     self.assertEqual(self.phase.get_state(), before)
@@ -87,10 +90,10 @@ class TestBuildingHouses(unittest.TestCase):
         self.assertEqual(self.blue_board.payments, [])
 
     def test_success_passes_budget_and_deducts_exact_price(self) -> None:
-        self.phase.start_phase([PlayerColor.RED,PlayerColor.BLUE])
+        self.phase.start_phase([PlayerColor.RED, PlayerColor.BLUE])
         self.assertEqual(
             self.phase.buy_houses(PlayerColor.BLUE, ["A", "B"]), PhaseStatus.PHASE_CONTINUES
-            )
+        )
         self.assertEqual(self.towns.requests, [(PlayerColor.BLUE, ("A", "B"), 40)])
         self.assertEqual(self.blue_board.money, 17)
         self.assertEqual(self.blue_board.payments, [23])
@@ -155,7 +158,7 @@ class TestBuildingHouses(unittest.TestCase):
                     self.assertEqual(phase.buy_houses(order[0], ["B"]), expected)
 
     def test_invalid_player_counts_are_rejected(self) -> None:
-        for count in (0,1):
+        for count in (0, 1):
             with self.subTest(count=count):
                 boards = {player: PlayerBoardFake() for player in list(PlayerColor)[:count]}
                 with self.assertRaises(ValueError):
@@ -163,9 +166,9 @@ class TestBuildingHouses(unittest.TestCase):
 
     def test_invalid_orders_are_rejected_before_starting(self) -> None:
         orders: tuple[tuple[PlayerColor, ...], ...] = (
-            (),(PlayerColor.RED,),(PlayerColor.RED,PlayerColor.RED),
-            (PlayerColor.RED,PlayerColor.GREEN),
-            (PlayerColor.RED,PlayerColor.BLUE,PlayerColor.GREEN),
+            (), (PlayerColor.RED,), (PlayerColor.RED, PlayerColor.RED),
+            (PlayerColor.RED, PlayerColor.GREEN),
+            (PlayerColor.RED, PlayerColor.BLUE, PlayerColor.GREEN),
         )
         before = self.phase.get_state()
         for order in orders:
@@ -239,6 +242,7 @@ class TestBuildingHouses(unittest.TestCase):
             self.phase.get_state(),
             "Status: PHASE_ENDS\nCurrent player: None\nRemaining players: None",
         )
+
 
 if __name__ == "__main__":
     unittest.main()

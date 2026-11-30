@@ -1,4 +1,4 @@
-# pylint: disable=too-many-instance-attributes, too-many-public-methods
+# pylint: disable=too-many-instance-attributes, too-many-public-methods, line-too-long
 from typing import Any, Sequence
 import unittest
 import json
@@ -71,10 +71,10 @@ class TestResourceMarket(unittest.TestCase):
         }
         resources_to_market: list[Resource] = [
             Resource.COAL, Resource.OIL, Resource.GARBAGE]
-        self.pool.pool = (ResourceMarket.MAX_RESOURCES[Resource.COAL]-1)*[Resource.COAL,] \
-            + (ResourceMarket.MAX_RESOURCES[Resource.OIL]-1)*[Resource.OIL,] \
-            + (ResourceMarket.MAX_RESOURCES[Resource.GARBAGE]-1)*[Resource.GARBAGE,] \
-            + ResourceMarket.MAX_RESOURCES[Resource.URANIUM]*[Resource.URANIUM,]
+        self.pool.pool = (ResourceMarket.MAX_RESOURCES[Resource.COAL] - 1) * [Resource.COAL, ] \
+                         + (ResourceMarket.MAX_RESOURCES[Resource.OIL] - 1) * [Resource.OIL, ] \
+                         + (ResourceMarket.MAX_RESOURCES[Resource.GARBAGE] - 1) * [Resource.GARBAGE, ] \
+                         + ResourceMarket.MAX_RESOURCES[Resource.URANIUM] * [Resource.URANIUM, ]
         self.market: ResourceMarket = ResourceMarket(
             self.pool, resources_to_market, refilling_pattern)
 
@@ -112,21 +112,21 @@ class TestResourceMarket(unittest.TestCase):
         self.market.refill()
         self.check_resources(1, 3, 10, 1)
         price = self.market.get_price(
-            7*[Resource.GARBAGE,]+[Resource.URANIUM,])
-        self.assertEqual(price, 1*5+3*6+3*7+16)
+            7 * [Resource.GARBAGE, ] + [Resource.URANIUM, ])
+        self.assertEqual(price, 1 * 5 + 3 * 6 + 3 * 7 + 16)
 
     def test_price_calculation_with_storage(self) -> None:
         self.market.refill()
         self.market.refill()
         self.check_resources(1, 5, 19, 2)
-        price = self.market.get_price(4*[Resource.URANIUM,])
-        self.assertEqual(price, 14+16+2*16)
+        price = self.market.get_price(4 * [Resource.URANIUM, ])
+        self.assertEqual(price, 14 + 16 + 2 * 16)
 
     def test_price_calculation_not_enough_resources(self) -> None:
         self.market.refill()
         self.market.refill()
         self.check_resources(1, 5, 19, 2)
-        price = self.market.get_price(2*[Resource.COAL,])
+        price = self.market.get_price(2 * [Resource.COAL, ])
         self.assertIsNone(price)
 
     def test_take_resources_sucess(self) -> None:

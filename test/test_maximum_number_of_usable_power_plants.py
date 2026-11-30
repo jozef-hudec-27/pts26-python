@@ -131,9 +131,9 @@ class TestMaximumNumberOfUsablePowerPlants(unittest.TestCase):
     def test_repeated_plant_numbers_are_not_counted_twice(self) -> None:
         duplicate_number = PowerPlant(PowerPlantNumber(4), 2, 1, [Resource.COAL])
         for resources, plants in (
-            ([Resource.COAL] * 4, [self.coal_plant, self.coal_plant]),
-            ([Resource.COAL] * 4, [self.coal_plant, duplicate_number]),
-            ([], [self.ecological_plant, self.ecological_plant]),
+                ([Resource.COAL] * 4, [self.coal_plant, self.coal_plant]),
+                ([Resource.COAL] * 4, [self.coal_plant, duplicate_number]),
+                ([], [self.ecological_plant, self.ecological_plant]),
         ):
             with self.subTest(plants=plants):
                 self.assertEqual(
@@ -148,8 +148,8 @@ class TestMaximumNumberOfUsablePowerPlants(unittest.TestCase):
     def test_does_not_mutate_inputs(self) -> None:
         plants = [self.hybrid_plant, self.coal_plant, self.ecological_plant]
         for resources, towns in (
-            ([Resource.COAL] * 2 + [Resource.OIL] * 2, 3),
-            ([Resource.URANIUM], 1),
+                ([Resource.COAL] * 2 + [Resource.OIL] * 2, 3),
+                ([Resource.URANIUM], 1),
         ):
             with self.subTest(resources=resources):
                 original_resources = list(resources)

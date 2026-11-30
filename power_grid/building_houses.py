@@ -1,4 +1,4 @@
-from typing import Sequence,Mapping
+from typing import Sequence, Mapping
 
 from power_grid.simple_types import PhaseStatus, PlayerColor, RequestError
 
@@ -6,6 +6,7 @@ from power_grid.interfaces import (
     InterfacePlayerBoardBuildingHouses,
     InterfaceTownsBuildingHouses,
 )
+
 
 class BuildingHouses:
     """Coordinates the players' turns during the house-building phase."""
@@ -62,7 +63,7 @@ class BuildingHouses:
         if player != self._remaining_players[-1]:
             return RequestError("It is not this player's turn.")
 
-         # An empty request passes the turn without buying or spending anything.
+        # An empty request passes the turn without buying or spending anything.
         if town_names:
             board = self._player_boards[player]
             cost = self._towns.buy_houses(

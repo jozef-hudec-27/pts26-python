@@ -1,11 +1,13 @@
 from enum import Enum
 from dataclasses import dataclass, field
 
+
 class Resource(Enum):
     COAL = 1
     OIL = 2
     GARBAGE = 3
     URANIUM = 4
+
 
 class PlayerColor(Enum):
     RED = 1
@@ -15,10 +17,12 @@ class PlayerColor(Enum):
     PURPLE = 5
     BLACK = 6
 
+
 class PhaseStatus(Enum):
     PHASE_CONTINUES = 1
     PHASE_ENDS = 2
     GAME_ENDS = 3
+
 
 class GamePhase(Enum):
     AUCTION_POWER_PLANTS = 1
@@ -27,17 +31,21 @@ class GamePhase(Enum):
     BUREAUCRACY = 4
     GAME_END = 5
 
+
 @dataclass
 class PowerPlantNumber:
     number: int
+
 
 @dataclass
 class RequestError:
     description: str
 
+
 @dataclass
 class SerializedGameState:
     state: str
+
 
 @dataclass
 class PowerPlant:
