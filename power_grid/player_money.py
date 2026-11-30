@@ -3,6 +3,7 @@
 
 from power_grid.simple_types import PlayerColor
 
+
 class PlayerMoney:
     """Stores the balance and applies the standard payment table."""
 

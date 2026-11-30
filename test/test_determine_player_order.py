@@ -15,6 +15,7 @@ class FakeTowns(InterfaceTownsDeterminePlayerOrder):
     def get_number_of_houses(self, player: PlayerColor) -> int:
         return self.houses.get(player, 0)
 
+
 class FakePlayerBoard(InterfacePlayerBoardDeterminingPlayerOrder):
     def __init__(self, plant: int, capacity: int, money: int) -> None:
         self.plant = plant
@@ -29,6 +30,7 @@ class FakePlayerBoard(InterfacePlayerBoardDeterminingPlayerOrder):
 
     def outstanding_money(self) -> int:
         return self.money
+
 
 class TestDeterminePlayerOrder(unittest.TestCase):
     def setUp(self) -> None:
@@ -153,6 +155,7 @@ class TestDeterminePlayerOrder(unittest.TestCase):
 
         self.assertEqual(order.reorder(), [PlayerColor.RED])
         self.assertEqual(order.game_result(), [PlayerColor.RED])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,16 +4,17 @@ from power_grid.interfaces import (
 )
 from power_grid.resource_market import ResourceMarket
 
+
 class CheckAndBumpStep:
     """Tracks the current game step and handles step changes."""
 
     def __init__(
-            self,
-            number_of_players: int,
-            towns: InterfaceTownsCheckAndBumpStep,
-            power_plant_market: InterfacePowerPlantMarketCheckAndBumpStep,
-            resource_market: ResourceMarket,
-        ) -> None:
+        self,
+        number_of_players: int,
+        towns: InterfaceTownsCheckAndBumpStep,
+        power_plant_market: InterfacePowerPlantMarketCheckAndBumpStep,
+        resource_market: ResourceMarket,
+    ) -> None:
         """Starts the game in Step 1."""
         if not 2 <= number_of_players <= 6:
             raise ValueError("The game requires 2-6 players")

@@ -1,4 +1,4 @@
-#pylint: disable=bad-indentation, line-too-long
+# pylint: disable=bad-indentation, line-too-long
 """Manages a player's fuel purchases, storage, and discards."""
 
 from typing import Sequence
@@ -8,6 +8,7 @@ from power_grid.player_power_plants import PlayerPowerPlants
 from power_grid.resource_market import ResourceMarket
 from power_grid.resource_pool import ResourcePool
 from power_grid.simple_types import PowerPlantNumber, RequestError, Resource
+
 
 class PlayerResources:
     """Connects owned resources with power plants, money and the resource market."""

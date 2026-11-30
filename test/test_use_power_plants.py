@@ -43,10 +43,10 @@ class TestUsePowerPlants(unittest.TestCase):
 
     def test_correct_total_with_incompatible_fuel_is_rejected(self) -> None:
         for resources in (
-            [Resource.OIL] * 2,
-            [Resource.GARBAGE] * 2,
-            [Resource.URANIUM] * 2,
-            [Resource.COAL, Resource.OIL],
+                [Resource.OIL] * 2,
+                [Resource.GARBAGE] * 2,
+                [Resource.URANIUM] * 2,
+                [Resource.COAL, Resource.OIL],
         ):
             with self.subTest(resources=resources):
                 self.assertIsInstance(
@@ -97,8 +97,8 @@ class TestUsePowerPlants(unittest.TestCase):
     def test_hybrid_allocation_does_not_depend_on_input_order(self) -> None:
         resources = [Resource.COAL] * 2 + [Resource.OIL] * 2
         for plants in (
-            [self.hybrid_plant, self.coal_plant],
-            [self.coal_plant, self.hybrid_plant],
+                [self.hybrid_plant, self.coal_plant],
+                [self.coal_plant, self.hybrid_plant],
         ):
             for fuel in (resources, list(reversed(resources))):
                 with self.subTest(plants=plants, fuel=fuel):
@@ -119,10 +119,10 @@ class TestUsePowerPlants(unittest.TestCase):
     def test_repeated_plant_numbers_are_rejected(self) -> None:
         duplicate_number = PowerPlant(PowerPlantNumber(4), 2, 2, [Resource.OIL])
         for resources, plants in (
-            ([Resource.COAL] * 4, [self.coal_plant, self.coal_plant]),
-            ([Resource.COAL] * 2 + [Resource.OIL] * 2,
-             [self.coal_plant, duplicate_number]),
-            ([], [self.ecological_plant, self.ecological_plant]),
+                ([Resource.COAL] * 4, [self.coal_plant, self.coal_plant]),
+                ([Resource.COAL] * 2 + [Resource.OIL] * 2,
+                 [self.coal_plant, duplicate_number]),
+                ([], [self.ecological_plant, self.ecological_plant]),
         ):
             with self.subTest(plants=plants):
                 self.assertIsInstance(

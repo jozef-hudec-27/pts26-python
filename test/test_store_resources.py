@@ -81,8 +81,8 @@ class TestStoreResources(unittest.TestCase):
     def test_hybrid_allocation_does_not_depend_on_input_order(self) -> None:
         resources = [Resource.COAL] * 4 + [Resource.OIL] * 4
         for plants in (
-            [self.hybrid_plant, self.coal_plant],
-            [self.coal_plant, self.hybrid_plant],
+                [self.hybrid_plant, self.coal_plant],
+                [self.coal_plant, self.hybrid_plant],
         ):
             for fuel in (resources, list(reversed(resources))):
                 with self.subTest(plants=plants, fuel=fuel):

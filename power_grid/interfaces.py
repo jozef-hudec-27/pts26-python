@@ -16,6 +16,7 @@ class InterfaceResourcePoolResourceMarket:
     def to_string(self) -> str:
         assert False
 
+
 class InterfaceTownsBuildingHouses:
     def buy_houses(
         self, player: PlayerColor, town_names: Sequence[str], max_money: int
@@ -31,6 +32,7 @@ class InterfaceTownsBuildingHouses:
         """Returns the largest number of houses owned by any player."""
         raise NotImplementedError
 
+
 class InterfacePlayerBoardBuildingHouses:
     def outstanding_money(self) -> int:
         """Returns the player's available money."""
@@ -39,6 +41,7 @@ class InterfacePlayerBoardBuildingHouses:
     def spend_money(self, amount: int) -> None:
         """Deducts a nonnegative amount within the player's available money."""
         raise NotImplementedError
+
 
 class InterfacePlayerBoardBuyingResources(Protocol):
     """Provides resource purchases for the buying phase."""
@@ -61,10 +64,12 @@ class InterfacePlayerBoardDeterminingPlayerOrder:
         """Returns the player's available money."""
         raise NotImplementedError
 
+
 class InterfaceTownsDeterminePlayerOrder:
     def get_number_of_houses(self, player: PlayerColor) -> int:
         """Returns the number of houses built by the player."""
         raise NotImplementedError
+
 
 class InterfaceTownsCheckAndBumpStep:
     def get_max_number_of_houses(self) -> int:
@@ -78,6 +83,7 @@ class InterfaceTownsCheckAndBumpStep:
     def start_step_3(self) -> None:
         """Allow up to three players to build in each town."""
         raise NotImplementedError
+
 
 class InterfacePowerPlantMarketCheckAndBumpStep:
     def is_step_3_start(self) -> bool:
