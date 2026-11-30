@@ -1,3 +1,5 @@
+# pylint: disable=line-too-long
+
 """Coordinates electricity production and the end of each round."""
 
 from typing import Mapping, Sequence
