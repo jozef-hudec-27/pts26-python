@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Coordinates the resource-buying phase."""
 
 from typing import Mapping, Sequence

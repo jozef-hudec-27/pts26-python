@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Checks player balances, payment validation, and city income."""
 
 import unittest

@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Stores resource tokens outside the market and players power plants."""
 
 import json

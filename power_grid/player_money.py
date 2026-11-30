@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Tracks a player's money and income."""
 
 from power_grid.simple_types import PlayerColor

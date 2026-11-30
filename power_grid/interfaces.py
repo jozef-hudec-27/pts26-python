@@ -1,4 +1,4 @@
-# pylint: disable=unused-argument, duplicate-code, bad-indentation, line-too-long
+# pylint: disable=unused-argument, duplicate-code, line-too-long
 from typing import Protocol, Sequence
 from power_grid.simple_types import Resource, PlayerColor, PowerPlantNumber, RequestError
 

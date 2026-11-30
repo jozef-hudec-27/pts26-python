@@ -1,4 +1,4 @@
-# pylint: disable=too-many-instance-attributes, too-many-public-methods
+# pylint: disable=too-many-instance-attributes, too-many-public-methods, line-too-long
 from typing import Any, Sequence
 import unittest
 import json

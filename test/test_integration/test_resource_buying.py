@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Checks resource purchases, consumption and refill across real components."""
 
 import json

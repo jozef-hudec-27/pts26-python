@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long, duplicate-code
+# pylint: disable=line-too-long, duplicate-code
 """Checks turn handling during resource purchases."""
 
 from typing import Sequence

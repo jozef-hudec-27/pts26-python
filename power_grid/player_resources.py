@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Manages a player's fuel purchases, storage, and discards."""
 
 from typing import Sequence

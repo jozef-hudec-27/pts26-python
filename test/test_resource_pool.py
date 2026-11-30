@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Checks shared resource supply and the optional coal storage."""
 
 import json

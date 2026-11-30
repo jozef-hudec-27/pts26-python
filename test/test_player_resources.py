@@ -1,4 +1,4 @@
-# pylint: disable=bad-indentation, line-too-long
+# pylint: disable=line-too-long
 """Checks resource transactions with real money, plants, market and supply."""
 
 import json
