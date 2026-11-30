@@ -1,5 +1,5 @@
 # pylint: disable=unused-argument, duplicate-code, line-too-long
-from typing import Protocol, Sequence
+from typing import Sequence
 from power_grid.simple_types import Resource, PlayerColor, PowerPlantNumber, RequestError
 
 
