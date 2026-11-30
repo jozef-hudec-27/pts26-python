@@ -1,7 +1,7 @@
 from typing import Sequence
-from simple_types import PlayerColor, PowerPlantNumber, Resource,  RequestError
-from player_power_plants import PlayerPowerPlants
-from interfaces import InterfacePowerPlantMarketPlayerBoardFacade, InterfaceTownsPlayerBoardFacade, InterfacePlayerResourcesPlayerBoardFacade, InterfacePlayerMoneyPlayerBoardFacade
+from power_grid.simple_types import PlayerColor, PowerPlantNumber, Resource,  RequestError
+from power_grid.player_power_plants import PlayerPowerPlants
+from power_grid.interfaces import InterfacePowerPlantMarketPlayerBoardFacade, InterfaceTownsPlayerBoardFacade, InterfacePlayerResourcesPlayerBoardFacade, InterfacePlayerMoneyPlayerBoardFacade
 
 class PlayerBoardFacade:
     """Facade over a single player's money, power plants, and resource storage."""
