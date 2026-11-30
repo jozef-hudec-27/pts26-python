@@ -3,6 +3,7 @@
 
 from typing import Sequence
 
+from power_grid.interfaces import InterfacePlayerBoardBuyingResources
 from power_grid.player_money import PlayerMoney
 from power_grid.player_power_plants import PlayerPowerPlants
 from power_grid.resource_market import ResourceMarket
@@ -10,7 +11,7 @@ from power_grid.resource_pool import ResourcePool
 from power_grid.simple_types import PowerPlantNumber, RequestError, Resource
 
 
-class PlayerResources:
+class PlayerResources(InterfacePlayerBoardBuyingResources):
     """Connects owned resources with power plants, money and the resource market."""
 
     def __init__(self, power_plants: PlayerPowerPlants, resource_market: ResourceMarket, resource_pool: ResourcePool,

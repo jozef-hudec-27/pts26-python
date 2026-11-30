@@ -4,11 +4,12 @@
 from typing import Sequence
 import unittest
 
+from power_grid.interfaces import InterfacePlayerBoardBuyingResources
 from power_grid.buying_resources import BuyingResources
 from power_grid.simple_types import PhaseStatus, PlayerColor, RequestError, Resource
 
 
-class ResourceBuyerFake:
+class ResourceBuyerFake(InterfacePlayerBoardBuyingResources):
     """Records purchases and returns a configurable error."""
 
     def __init__(self) -> None:
