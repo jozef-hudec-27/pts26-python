@@ -60,11 +60,7 @@ class PlayerResources:
         purchased_resources = list(resources)
         remaining_resources = self._resources + purchased_resources
         if not self._power_plants.can_store_resources(remaining_resources):
-            return RequestError("The power plant cannot store tese resources.")
-
-        price = self._resources_market.get_price(purchased_resources)
-        if price is None:
-            return RequestError("The power planst cannot store these resources.")
+            return RequestError("The power plant cannot store these resources.")
 
         price = self._resource_market.get_price(purchased_resources)
         if price is None:
