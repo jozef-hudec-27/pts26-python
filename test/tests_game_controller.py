@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 from typing import Sequence, cast
-from unittest.mock import create_autospec
+from unittest.mock import MagicMock, create_autospec
 
 from power_grid.building_houses import BuildingHouses
 from power_grid.determine_player_order import DeterminePlayerOrder
