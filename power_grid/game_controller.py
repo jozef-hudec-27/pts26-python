@@ -1,9 +1,9 @@
 from typing import Sequence
-from simple_types import GamePhase, PhaseStatus, PlayerColor, PowerPlantNumber, RequestError, Resource
-from player_board_facade import PlayerBoardFacade
-from determine_player_order import DeterminePlayerOrder
-from building_houses import BuildingHouses
-from interfaces import InterfaceBureaucracyGameController, InterfaceBuyingResourcesGameController, InterfaceAuctionPowerPlantsGameController
+from power_grid.simple_types import GamePhase, PhaseStatus, PlayerColor, PowerPlantNumber, RequestError, Resource
+from power_grid.player_board_facade import PlayerBoardFacade
+from power_grid.determine_player_order import DeterminePlayerOrder
+from power_grid.building_houses import BuildingHouses
+from power_grid.interfaces import InterfaceBureaucracyGameController, InterfaceBuyingResourcesGameController, InterfaceAuctionPowerPlantsGameController
 
 class GameController:
     """Coordinates the phases of a Power Grid game.
