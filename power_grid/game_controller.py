@@ -1,11 +1,13 @@
+"""Coordinates the phases and round progression of a Power Grid game."""
+
 from typing import Sequence
 
 from power_grid.building_houses import BuildingHouses
+from power_grid.buying_resources import BuyingResources
 from power_grid.determine_player_order import DeterminePlayerOrder
 from power_grid.interfaces import (
     InterfaceAuctionPowerPlantsGameController,
     InterfaceBureaucracyGameController,
-    InterfaceBuyingResourcesGameController,
 )
 from power_grid.player_board_facade import PlayerBoardFacade
 from power_grid.simple_types import (
@@ -16,6 +18,7 @@ from power_grid.simple_types import (
     RequestError,
     Resource,
 )
+
 
 class GameController:  # pylint: disable=too-many-instance-attributes
     """Coordinates the phases of a Power Grid game.
@@ -29,7 +32,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
         player_boards: dict[PlayerColor, PlayerBoardFacade],
         determine_order: DeterminePlayerOrder,
         auction: InterfaceAuctionPowerPlantsGameController,
-        buying_resources: InterfaceBuyingResourcesGameController,
+        buying_resources: BuyingResources,
         building_houses: BuildingHouses,
         bureaucracy: InterfaceBureaucracyGameController,
     ) -> None:
@@ -38,9 +41,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
         self._player_boards: dict[PlayerColor, PlayerBoardFacade] = player_boards
         self._determine_order: DeterminePlayerOrder = determine_order
         self._auction: InterfaceAuctionPowerPlantsGameController = auction
-        self._buying_resources: InterfaceBuyingResourcesGameController = (
-            buying_resources
-        )
+        self._buying_resources: BuyingResources = buying_resources
         self._building_houses: BuildingHouses = building_houses
         self._bureaucracy: InterfaceBureaucracyGameController = bureaucracy
 
@@ -50,10 +51,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
     def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> RequestError | None:
-        """A selector of a power plant to bid in the auction, returns None or a RequestError.
-        Return RequestError if: the GamePhase isn't AUCTION or if
-        AuctionPowerPlants says that the power plant isn't up to auction,
-        the bid isn't high enough, etc."""
+        """Selects a power plant to bid in the auction, returning None or RequestError."""
         if self.game_phase is not GamePhase.AUCTION_POWER_PLANTS:
             return RequestError(
                 "The game is not in the Auction Power Plants phase."
@@ -69,9 +67,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
     def do_not_want_power_plant(
         self, player: PlayerColor
     ) -> RequestError | None:
-        """The player does not want this power plant to be selected. Returns RequestError or None
-        Return RequestError if: the GamePhase isn't AUCTION or if
-        AuctionPowerPlants says that there is an error."""
+        """Opts the player out of selecting/bidding on power plants this round."""
         if self.game_phase is not GamePhase.AUCTION_POWER_PLANTS:
             return RequestError(
                 "The game is not in the Auction Power Plants phase."
@@ -85,9 +81,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
     def bid_for_current_power_plant(
         self, player: PlayerColor, bid: int
     ) -> RequestError | None:
-        """The player chooses to bid the bid. Returns RequestError or None.
-        Return RequestError if: the GamePhase isn't AUCTION or if
-        AuctionPowerPlants says that there is an error."""
+        """Places a bid on the current power plant in the auction."""
         if self.game_phase is not GamePhase.AUCTION_POWER_PLANTS:
             return RequestError(
                 "The game is not in the Auction Power Plants phase."
@@ -101,9 +95,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
     def do_not_bid_for_current_power_plant(
         self, player: PlayerColor
     ) -> RequestError | None:
-        """The player chooses to not bid the bid. Returns RequestError or None.
-        Return RequestError if: the GamePhase isn't AUCTION, or if
-        AuctionPowerPlants says that there is an error."""
+        """Passes on the current power plant in the auction."""
         if self.game_phase is not GamePhase.AUCTION_POWER_PLANTS:
             return RequestError(
                 "The game is not in the Auction Power Plants phase."
@@ -120,10 +112,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
         ppn: PowerPlantNumber,
         resources: Sequence[Resource],
     ) -> RequestError | None:
-        """Remove power plant in case the player has too many after winning in Auction phase
-        or in the game when the player must discard a power plant. Returns RequestError or None.
-        Returns RequestError if: the GamePhase isn't AUCTION, or if it's not
-        allowed to remove the power plant right now."""
+        """Removes a power plant when the player exceeds the plant limit."""
         if self.game_phase is not GamePhase.AUCTION_POWER_PLANTS:
             return RequestError(
                 "The game is not in the Auction Power Plants phase."
@@ -137,24 +126,19 @@ class GameController:  # pylint: disable=too-many-instance-attributes
     def buy_resources(
         self, player: PlayerColor, resources: Sequence[Resource]
     ) -> RequestError | None:
-        """Buy resources from the resource market. Returns RequestError or None.
-        Returns RequestError if: the GamePhase isn't BUY RESOURCES or if
-        BuyingResources says there is an error."""
+        """Buys resources from the resource market."""
         if self.game_phase is not GamePhase.BUY_RESOURCES:
             return RequestError("The game is not in the Buy Resources phase.")
         status = self._buying_resources.buy_resources(player, resources)
         if isinstance(status, RequestError):
             return status
-        if status is not None:
-            self._advance_if_needed(status)
+        self._advance_if_needed(status)
         return None
 
     def buy_houses(
         self, player: PlayerColor, town_names: Sequence[str]
     ) -> RequestError | None:
-        """Build houses in the cities. Returns RequestError or None.
-        Returns RequestError if: the GamePhase isn't BUY HOUSES or if
-        BuildingHouses says there is an error."""
+        """Builds houses in the specified cities."""
         if self.game_phase is not GamePhase.BUY_HOUSES:
             return RequestError("The game is not in the Buy Houses phase.")
         status = self._building_houses.buy_houses(player, town_names)
@@ -169,9 +153,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
         ppns: Sequence[PowerPlantNumber],
         resources_to_burn: Sequence[Resource],
     ) -> RequestError | None:
-        """Cities are powered by power plants. Returns RequestError or None.
-        Returns RequestError if: the GamePhase isn't BUREAUCRACY or if
-        Bureaucracy says there is an error."""
+        """Powers cities using the selected power plants and fuel."""
         if self.game_phase is not GamePhase.BUREAUCRACY:
             return RequestError("The game is not in the Bureaucracy phase.")
         status = self._bureaucracy.use_power_plants(
@@ -184,15 +166,14 @@ class GameController:  # pylint: disable=too-many-instance-attributes
         return None
 
     def _start_round(self) -> None:
-        """We start the round with determining the player order
-        and than going to AUCTION GamePhase. Returns None."""
+        """Starts the round by determining player order and entering Auction."""
         self._player_order = self._determine_order.reorder()
         self.game_phase = GamePhase.AUCTION_POWER_PLANTS
         self._auction.is_first_round = self.is_first_turn
         self._auction.start_phase(self._player_order)
 
     def _advance_if_needed(self, status: PhaseStatus) -> None:
-        """Advances the GamePhase when needed. Relies on Phases Status. Returns None."""
+        """Advances the GamePhase when a phase finishes or the game ends."""
         if status is PhaseStatus.PHASE_CONTINUES:
             return
 
@@ -211,19 +192,15 @@ class GameController:  # pylint: disable=too-many-instance-attributes
             self._building_houses.start_phase(self._player_order)
 
         elif self.game_phase is GamePhase.BUY_HOUSES:
-            # At the end of Phase 4, BuildingHouses (or GameController via CheckAndBumpStep)
-            # checks if a player reached the Step 2 city threshold, or if Step 3 was drawn.
             self.game_phase = GamePhase.BUREAUCRACY
             self._bureaucracy.start_phase(self._player_order)
 
         elif self.game_phase is GamePhase.BUREAUCRACY:
-            # End of the round: Bureaucracy refills the resource market and updates the
-            # power plant market. Now we start the next round.
             self.is_first_turn = False
             self._start_round()
 
     def get_state(self) -> str:
-        """Returns a str with an entire game's state."""
+        """Returns a string representing the entire game state."""
         if self.game_phase is GamePhase.AUCTION_POWER_PLANTS:
             phase_state = self._auction.get_state()
         elif self.game_phase is GamePhase.BUY_RESOURCES:
@@ -234,7 +211,7 @@ class GameController:  # pylint: disable=too-many-instance-attributes
             phase_state = self._bureaucracy.get_state()
         else:
             winners = [
-                players.name for players in self._determine_order.game_result()
+                player.name for player in self._determine_order.game_result()
             ]
             phase_state = f"GameEnd(winners={winners})"
 
