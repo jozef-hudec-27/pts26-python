@@ -37,32 +37,30 @@ class GameControllerTestCase(unittest.TestCase):
         self.auction = create_autospec(
             InterfaceAuctionPowerPlantsGameController, instance=True
         )
-        self.buying_resources = create_autospec(
-            InterfaceBuyingResourcesGameController, instance=True
-        )
-        self.building_houses = create_autospec(BuildingHouses, instance=True)
-        self.bureaucracy = create_autospec(
-            InterfaceBureaucracyGameController, instance=True
-        )
-        self.red_board = create_autospec(PlayerBoardFacade, instance=True)
-        self.blue_board = create_autospec(PlayerBoardFacade, instance=True)
-        self.red_board.state.return_value = "red_state"
-        self.blue_board.state.return_value = "blue_state"
+        red_board = create_autospec(PlayerBoardFacade, instance=True)
+        blue_board = create_autospec(PlayerBoardFacade, instance=True)
+        red_board.state.return_value = "red_state"
+        blue_board.state.return_value = "blue_state"
         self.player_boards: dict[PlayerColor, PlayerBoardFacade] = {
-            PlayerColor.RED: self.red_board,
-            PlayerColor.BLUE: self.blue_board,
+            PlayerColor.RED: red_board,
+            PlayerColor.BLUE: blue_board,
         }
-        self.controller = GameController(
-            self.player_boards,
-            self.determine_order,
-            self.auction,
-            self.buying_resources,
-            self.building_houses,
-            self.bureaucracy,
-        )
+        self.controller = self._create_controller(self.auction)
         # Forget the calls made during construction.
         self.determine_order.reset_mock()
         self.auction.reset_mock()
+
+    def _create_controller(self, auction: MagicMock) -> GameController:
+        return GameController(
+            self.player_boards,
+            self.determine_order,
+            auction,
+            create_autospec(
+                InterfaceBuyingResourcesGameController, instance=True
+            ),
+            create_autospec(BuildingHouses, instance=True),
+            create_autospec(InterfaceBureaucracyGameController, instance=True),
+        )
 
     def _set_phase(self, phase: GamePhase) -> None:
         self.controller.game_phase = phase
@@ -82,14 +80,7 @@ class TestInit(GameControllerTestCase):
         auction = create_autospec(
             InterfaceAuctionPowerPlantsGameController, instance=True
         )
-        GameController(
-            self.player_boards,
-            self.determine_order,
-            auction,
-            self.buying_resources,
-            self.building_houses,
-            self.bureaucracy,
-        )
+        self._create_controller(auction)
         self.determine_order.reorder.assert_called_once_with()
         self.assertTrue(auction.is_first_round)
         auction.start_phase.assert_called_once_with(self.order)
